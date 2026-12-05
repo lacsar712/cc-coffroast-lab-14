@@ -8,6 +8,15 @@ from pathlib import Path
 DATA = Path(os.environ.get("COFFROAST_DATA") or "/data")
 DB_PATH = DATA / "coffroast.sqlite3"
 
+
+def data_dir() -> Path:
+    """每次连接按当前环境变量解析数据目录（测试 monkeypatch 后可即时隔离）。"""
+    return Path(os.environ.get("COFFROAST_DATA") or "/data")
+
+
+def db_path() -> Path:
+    return data_dir() / "coffroast.sqlite3"
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS green_bean(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -107,6 +116,20 @@ CREATE TABLE IF NOT EXISTS audit_log(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   table_name TEXT, row_id INTEGER, action TEXT, detail TEXT, actor TEXT, created_at TEXT
 );
+CREATE TABLE IF NOT EXISTS batch_track_ledger(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  batch_no TEXT NOT NULL,
+  item_id INTEGER,
+  track_from TEXT,
+  track_to TEXT,
+  decision TEXT NOT NULL,
+  seal TEXT,
+  reason TEXT,
+  request_id TEXT,
+  actor TEXT,
+  created_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_batch_track_ledger_batch ON batch_track_ledger(batch_no, id);
 """
 
 
@@ -115,9 +138,11 @@ def now_iso() -> str:
 
 
 def connect() -> sqlite3.Connection:
-    DATA.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    data = data_dir()
+    data.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(db_path(), timeout=15)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout=15000")
     return conn
 
 

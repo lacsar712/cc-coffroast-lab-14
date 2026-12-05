@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-05T10:37:50+08:00",
+  "base": "http://127.0.0.1:13900",
+  "batch": "CR-圣多美-16",
+  "rounds": [
+    {
+      "round": 1,
+      "batch_id": 2,
+      "before_status": "正式",
+      "after_status": "正式",
+      "trial_count_before": 1,
+      "trial_count_after": 1,
+      "official_count_before": 1,
+      "official_count_after": 1,
+      "cr_row_count": 1,
+      "outcomes": [
+        {
+          "idx": 0,
+          "request_id": "dual-r1-500b16eb-0",
+          "http_status": 400,
+          "error": "烘焙批「CR-圣多美-16」已定格「正式」档并钉正式徽章；本闸只收正式烘焙、禁止回改「试焙」：回改可降集合不含「正式」，定档轨单轨锁定，本次回改当场拒回刷，主册保持「正式」。",
+          "returned_status": null,
+          "elapsed_ms": 985.2
+        },
+        {
+          "idx": 1,
+          "request_id": "dual-r1-25d6eac2-1",
+          "http_status": 400,
+          "error": "烘焙批「CR-圣多美-16」已定格「正式」档并钉正式徽章；本闸只收正式烘焙、禁止回改「试焙」：回改可降集合不含「正式」，定档轨单轨锁定，本次回改当场拒回刷，主册保持「正式」。",
+          "returned_status": null,
+          "elapsed_ms": 841.9
+        }
+      ],
+      "checks": {
+        "both_http_400": true,
+        "both_reason_mentions_lock": true,
+        "still_official": true,
+        "single_row": true,
+        "trial_column_unchanged": true,
+        "official_count_unchanged": true,
+        "no_success_response": true
+      },
+      "passed": true
+    }
+  ],
+  "passed": true
+}

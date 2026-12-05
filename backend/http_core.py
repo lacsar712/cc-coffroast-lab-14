@@ -21,6 +21,9 @@ def boot() -> None:
     ensure_users()
     ensure_db()
     seed_data()
+    # CR-F14：启动即幂等钉入 CR-圣多美-16 正式档场景夹具，供五页巡检/双请求脚本核对
+    from seed import seed_cr_f14_fixture
+    seed_cr_f14_fixture()
 
 
 def json_bytes(data, status: int = 200):
@@ -169,8 +172,17 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             except Exception:
                 return json_bytes({"error": "bad id"}, 400) + (None, None, None)
             svc = import_module(f"services.{modname}")
+            update_kwargs: dict = {}
+            if modname == "batches_svc":
+                # CR-F14 定档回退旁锁：透传并发请求号，旁册轨账可逐路对账
+                update_kwargs["request_id"] = str((body or {}).get("request_id") or "") or None
             try:
-                item = svc.update_status(item_id, str((body or {}).get("status") or ""), u["username"])
+                item = svc.update_status(
+                    item_id,
+                    str((body or {}).get("status") or ""),
+                    u["username"],
+                    **update_kwargs,
+                )
             except ValueError as e:
                 return json_bytes({"error": str(e)}, 400) + (None, None, None)
             return json_bytes({"item": item}) + (None, None, None)

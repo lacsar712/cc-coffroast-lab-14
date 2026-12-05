@@ -16,9 +16,16 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+    <div id="reject-detail" class="reject-bar hidden" role="alert" aria-live="assertive"></div>
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>在仓数据 · 定档轨</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <p class="muted">正式档钉正式徽章、只读封存；对正式批点「回改试焙」会被本闸当场拒回刷，拒因停在上方详情条。</p>
       <div id="data-table"></div>
+    </section>
+    <section class="card" id="policy-track-card">
+      <div class="card-head"><h2>工艺策略详情 · 定档轨对徽章</h2><button type="button" id="btn-policy-refresh">核对工艺策略</button></div>
+      <div id="policy-track-box" class="muted">加载工艺策略…</div>
+      <div id="list-policy-cross" class="cross-box"></div>
     </section>
     <section class="card">
       <h2>本工序写入</h2>
@@ -38,7 +45,7 @@
     <section class="card">
       <h2>联读</h2>
       <div class="row">
-        <label>引用键<input id="cross-ref" placeholder="批号/引用" /></label>
+        <label>引用键<input id="cross-ref" placeholder="批号/引用，如 CR-圣多美-16" value="CR-圣多美-16" /></label>
         <button type="button" id="btn-cross">联读</button>
       </div>
       <pre id="cross-out" class="mono"></pre>

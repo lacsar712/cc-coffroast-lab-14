@@ -1,0 +1,133 @@
+{
+  "at": "2026-12-05T10:37:59+08:00",
+  "base": "http://127.0.0.1:13900",
+  "pages": [
+    {
+      "path": "/batches.html",
+      "name": "烘焙批",
+      "status": 200,
+      "ok": true,
+      "missing_markers": []
+    },
+    {
+      "path": "/curves.html",
+      "name": "温升曲线",
+      "status": 200,
+      "ok": true,
+      "missing_markers": []
+    },
+    {
+      "path": "/cups.html",
+      "name": "色泽杯测",
+      "status": 200,
+      "ok": true,
+      "missing_markers": []
+    },
+    {
+      "path": "/cools.html",
+      "name": "出豆冷却",
+      "status": 200,
+      "ok": true,
+      "missing_markers": []
+    },
+    {
+      "path": "/beans.html",
+      "name": "生豆入仓",
+      "status": 200,
+      "ok": true,
+      "missing_markers": []
+    }
+  ],
+  "api": [
+    {
+      "path": "/api/batches",
+      "label": "roast_batch 正式档",
+      "status": 200,
+      "hits": 1,
+      "official_hits": 1,
+      "ok": true
+    },
+    {
+      "path": "/api/curves",
+      "label": "温升曲线行",
+      "status": 200,
+      "hits": 1,
+      "official_hits": 1,
+      "ok": true
+    },
+    {
+      "path": "/api/cups",
+      "label": "色泽杯测行",
+      "status": 200,
+      "hits": 1,
+      "official_hits": 1,
+      "ok": true
+    },
+    {
+      "path": "/api/cools",
+      "label": "出豆冷却行",
+      "status": 200,
+      "hits": 1,
+      "official_hits": 1,
+      "ok": true
+    },
+    {
+      "path": "/api/beans",
+      "label": "生豆入仓行",
+      "status": 200,
+      "hits": 1,
+      "official_hits": 1,
+      "ok": true
+    }
+  ],
+  "cross": {
+    "policy_200": true,
+    "track_lock_present": true,
+    "official_excluded_from_allowed": true,
+    "view_present": true,
+    "view_badge_official": true,
+    "view_cannot_revert": true,
+    "view_light_not_green": true,
+    "list_status_official": true,
+    "badge_matches_list": true
+  },
+  "gate": {
+    "status": 200,
+    "light": {
+      "ref": "CR-圣多美-16",
+      "batch_no": "CR-圣多美-16",
+      "title": "定档回退·CR-圣多美-16",
+      "ok": false,
+      "tone": "bad",
+      "badge": "正式",
+      "status": "正式",
+      "track": "official",
+      "can_revert_trial": false,
+      "label": "正式徽章已钉 · 禁止回试",
+      "detail": "烘焙批「CR-圣多美-16」已定格「正式」档并钉正式徽章；本闸只收正式烘焙、禁止回改「试焙」：回改可降集合不含「正式」，定档轨单轨锁定，本次回改当场拒回刷，主册保持「正式」。"
+    },
+    "reconcile": {
+      "ok": true,
+      "mismatches": [],
+      "event_count": 2,
+      "official_locked": [
+        "CR-圣多美-16"
+      ],
+      "track_counts": {
+        "official": 1,
+        "trial": 1,
+        "other": 0,
+        "total": 2
+      }
+    },
+    "track_check": {
+      "title": "定档回退锁·CR-圣多美-16",
+      "ref": "CR-圣多美-16",
+      "ok": false,
+      "tone": "bad",
+      "detail": "正式徽章已钉：圣多美正式档禁止回试焙；回改当场拒回刷，拒因停在烘焙详情条"
+    },
+    "ok": true
+  },
+  "passed": true
+}

@@ -32,6 +32,8 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
         raise ValueError("charge_kg不能为空")
     if data.get("status") in (None, ""):
         raise ValueError("status不能为空")
+    from services.policy import validate_status
+    validate_status("roast_batch", str(data.get("status")))
     data["charge_kg"] = float(data["charge_kg"])
     data["created_at"] = now_iso()
     data["updated_at"] = now_iso()
@@ -53,25 +55,50 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     return item
 
 
-def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
+def update_status(item_id: int, status: str, actor: str,
+                   request_id: str | None = None) -> dict[str, Any]:
+    """烘焙批状态写口（甲簿回改册）。
+
+    CR-F14：不再做「读旧态 → 无条件 UPDATE」。统一走 rules 翻批旁锁：
+    policy 裁决可降集合（正式在外）、rules 串行锁 + 条件写 + 旁册轨账。
+    正式档 → 试焙 会抛 BatchTrackLocked（ValueError 子类），HTTP 映射 400，
+    拒因停在响应 error，主册保持正式、试焙列不涨、不叠行。
+    """
     if not status:
         raise ValueError("状态不能为空")
-    from services.policy import transition_note, validate_status
-    validate_status("roast_batch", status)
     old = get_item(item_id)
     if not old:
         raise ValueError("记录不存在")
-    with connect() as conn:
-        conn.execute(
-            "UPDATE roast_batch SET status=?, updated_at=? WHERE id=?",
-            (status, now_iso(), item_id),
-        )
-        conn.commit()
-    audit("roast_batch", item_id, "status", transition_note("roast_batch", str(old.get("status")), status), actor)
+    from services.policy import transition_note
+    from services.rules import apply_batch_status
+
+    apply_batch_status(item_id, str(status), actor or "system", request_id=request_id)
     item = get_item(item_id)
     if not item:
         raise ValueError("记录不存在")
+    audit(
+        "roast_batch", item_id, "status",
+        transition_note("roast_batch", str(old.get("status")), str(status)), actor,
+    )
     return item
+
+
+def revert_to_trial(item_id: int, actor: str,
+                     request_id: str | None = None) -> dict[str, Any]:
+    """显式「回改试焙」写口：与状态路由同闸，正式档必被旁锁拒回刷。"""
+    return update_status(item_id, '试焙', actor, request_id=request_id)
+
+
+def list_tracks() -> dict[str, Any]:
+    """烘焙读集合双轨分流：正式与试焙拆开，不得并成一行。"""
+    from services.rules import split_batch_tracks
+    return split_batch_tracks(list_items(500))
+
+
+def track_reconcile() -> dict[str, Any]:
+    """封袋终班复核用：烘焙主册 ↔ 旁册轨账影子对账。"""
+    from services.rules import reconcile_tracks
+    return reconcile_tracks()
 
 
 def search_keyword(kw: str) -> list[dict[str, Any]]:

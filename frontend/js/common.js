@@ -52,11 +52,24 @@ window.CF = {
         "</ul>";
     }).catch((e) => { box.textContent = e.message || String(e); });
   },
+  esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  },
   renderReadiness(el, readiness) {
     if (!el || !readiness) return;
-    el.innerHTML = `<p>${readiness.summary_zh || ""}</p>` + (readiness.checks || []).map(c =>
-      `<div class="chip ${c.ok ? "ok" : "warn"}">${c.title}: ${c.ok ? "可继续" : "阻断"}</div> <span class="muted">${c.detail}</span><br/>`
-    ).join("");
+    const chip = (c) => {
+      const cls = c.tone === "bad" ? "bad" : (c.ok ? "ok" : "warn");
+      const label = c.label || (c.ok ? "可继续" : "阻断");
+      return `<div class="chip ${cls}">${this.esc(c.title)}: ${this.esc(label)}</div> <span class="muted">${this.esc(c.detail || "")}</span><br/>`;
+    };
+    let html = `<p>${this.esc(readiness.summary_zh || "")}</p>`;
+    html += (readiness.checks || []).map(chip).join("");
+    if (Array.isArray(readiness.track_checks) && readiness.track_checks.length) {
+      html += `<p class="muted">定档回退轨灯：</p>` + readiness.track_checks.map(chip).join("");
+    }
+    el.innerHTML = html;
   },
   async get(url) {
     const r = await fetch(url, { credentials: "same-origin", headers: this.headers() });

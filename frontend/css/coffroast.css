@@ -31,3 +31,22 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 .nav-top a.active,.nav-top a:hover{border-color:var(--accent);color:var(--accent)}
 .brand{font-weight:700;margin-right:8px;color:var(--accent)}
 
+/* CR-F14 定档回退闸 */
+.chip.bad{border-color:#e06a5a;color:#ff9a8a;background:#5a2a2a55}
+.chip.seal{font-weight:700;letter-spacing:.5px}
+.chip.go{border-color:#7fc97f;color:#9fe0a8}
+.btn-revert{padding:4px 10px;font-size:12px;background:#7a4a2a;color:#ffe9d6;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.btn-revert:hover:not(:disabled){background:#9a5f36}
+.btn-revert:disabled{opacity:.55;cursor:not-allowed}
+tr.row-official{background:#5a2a2a22}
+tr.row-official td:first-child{border-left:3px solid #e06a5a}
+.reject-bar{padding:10px 12px;border-radius:10px;background:#5a2a2a88;border:1px solid #e06a5a;color:#ffd9d2;margin:8px 0;white-space:normal;line-height:1.7}
+.reject-bar .reject-reason{font-weight:600}
+.reject-close{margin-left:10px;padding:2px 10px;font-size:12px;background:#e06a5a;color:#1a120c;border-radius:6px}
+.cross-box{margin-top:10px;font-size:13px}
+.cross-line{padding:6px 10px;border-radius:8px;margin-bottom:6px}
+.cross-ok{color:#9fe0a8}
+.cross-bad{color:#ff9a8a}
+.cross-list{margin:4px 0 0;padding-left:20px}
+.cross-list li{margin:2px 0}
+

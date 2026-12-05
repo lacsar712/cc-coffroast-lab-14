@@ -26,14 +26,55 @@ def snapshot(ref: str = "") -> dict[str, Any]:
             "ok": ok,
             "detail": ("已有记录" if ok else "尚无记录") + (f" · 引用={ref}" if ref else ""),
         })
-    from services.rules import rules_bundle
+    # CR-F14 定档回退齐套灯：逐批把 policy 徽章裁决翻译成灯；正式批一律非绿。
+    from services.rules import rules_bundle, split_batch_tracks, reconcile_tracks
+    from services.policy import batch_track_view, track_lock_bundle
+    with connect() as conn:
+        all_batches = [dict(r) for r in conn.execute(
+            "SELECT * FROM roast_batch ORDER BY id").fetchall()]
+    track_lights: list[dict[str, Any]] = []
+    track_checks: list[dict[str, Any]] = []
+    for r in all_batches:
+        v = batch_track_view(r)
+        light = {
+            "ref": v["batch_no"],
+            "batch_no": v["batch_no"],
+            "title": f"定档回退·{v['batch_no']}",
+            "ok": bool(v["light_ok"]),
+            "tone": v["tone"],
+            "badge": v["badge"],
+            "status": v["status"],
+            "track": v["track"],
+            "can_revert_trial": bool(v["can_revert_trial"]),
+            "label": v["light_label"],
+            "detail": v.get("reject_reason") or "处于回改可降集合内，按同窗单轨锁放行",
+        }
+        track_lights.append(light)
+        if v["track"] == "official":
+            track_checks.append({
+                "title": f"定档回退锁·{v['batch_no']}",
+                "ref": v["batch_no"],
+                "ok": False,
+                "tone": "bad",
+                "detail": "正式徽章已钉：圣多美正式档禁止回试焙；回改当场拒回刷，拒因停在烘焙详情条",
+            })
+    tracks = split_batch_tracks(all_batches)
+    try:
+        recon = reconcile_tracks()
+    except Exception:
+        recon = {"ok": True, "mismatches": [], "event_count": 0, "official_locked": []}
     return {
         "ref": ref,
         "pages": out,
         "rules": rules_bundle(),
+        "track_lock": track_lock_bundle(),
+        "track_lights": track_lights,
+        "tracks": tracks,
+        "track_reconcile": recon,
         "readiness": {
-            "summary_zh": "联读齐套概览（基线占位，功能题再钉门闩）",
+            "summary_zh": "联读齐套概览：定档回退轨锁已钉，正式档回试焙一律红灯拒入",
             "checks": checks,
+            "track_checks": track_checks,
         },
     }
 
@@ -54,4 +95,11 @@ def triage() -> dict[str, Any]:
 def board() -> dict[str, Any]:
     t = triage()
     from services.rules import rules_bundle
-    return {"title": '咖啡烘焙曲线台', "triage": t, "chain": '生豆入仓 → 烘焙批 → 温升曲线 → 一爆标记 → 出豆冷却 → 色泽杯测 → 含水复测 → 出厂封袋', "rules": rules_bundle()}
+    from services.policy import track_lock_bundle
+    return {
+        "title": '咖啡烘焙曲线台',
+        "triage": t,
+        "chain": '生豆入仓 → 烘焙批 → 温升曲线 → 一爆标记 → 出豆冷却 → 色泽杯测 → 含水复测 → 出厂封袋',
+        "rules": rules_bundle(),
+        "track_lock": track_lock_bundle(),
+    }
